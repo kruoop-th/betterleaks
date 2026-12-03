@@ -153,11 +153,10 @@ func (m *Matcher) Visit(text string, fn func(patternID, start, end int) bool) {
 				if b == longS[0] && strings.HasPrefix(text[i:], longS) ||
 					b == kelvinSign[0] && strings.HasPrefix(text[i:], kelvinSign) {
 					i, state = m.visitUnicode(text, i, state, &largeStarts, fn)
-				} else {
-					state = 0
-					i++
+					continue
 				}
-				continue
+				// Other non-ASCII bytes go through the DFA unchanged, so
+				// non-ASCII keywords (e.g. Thai "รหัสผ่าน") can match.
 			}
 			i++
 			state = m.transitions[int(state)+int(m.classes[b])]
@@ -197,7 +196,8 @@ func (m *Matcher) visitUnicode(text string, offset int, state uint32, largeStart
 				b = 'k'
 				i += len(kelvinSign)
 			default:
-				return i + 1, 0
+				// Resume byte traversal here so this rune can still start a match.
+				return i, 0
 			}
 			lastFoldEnd = i
 		}

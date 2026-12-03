@@ -1,3 +1,5 @@
+> 🇹🇭 **Kruoop Thai fork** — อ่านภาษาไทย: [README.th.md](README.th.md). Adds Thai-service secret rules, Thai keywords and an opt-in Thai PDPA/PII mode on top of upstream [betterleaks/betterleaks](https://github.com/betterleaks/betterleaks) (MIT, all credit to the original authors).
+
 # Betterleaks
 
 <img src="docs/assets/betterleaks-cube-medium.gif" alt="Rotating Betterleaks cube" width="160" height="160" />

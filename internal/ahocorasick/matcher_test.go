@@ -164,3 +164,19 @@ func FuzzVisitMatchesRegexp(f *testing.F) {
 		}
 	})
 }
+
+func TestFoldingMatcherFindsNonASCIIKeywords(t *testing.T) {
+	m := Compile([]string{"รหัสผ่าน", "token"}, true)
+	for text, want := range map[string]int{
+		"รหัสผ่าน = x":          1,
+		"ตั้งค่ารหัสผ่าน TOKEN": 2,
+		"ſ" + "รหัสผ่าน":        1, // a fold rune right before must not swallow the keyword
+		"รหัส ผ่าน":             0,
+	} {
+		got := 0
+		m.Visit(text, func(_, _, _ int) bool { got++; return true })
+		if got != want {
+			t.Errorf("%q: got %d matches, want %d", text, got, want)
+		}
+	}
+}

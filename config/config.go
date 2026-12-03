@@ -20,7 +20,13 @@ import (
 
 var (
 	//go:embed betterleaks.toml
-	defaultConfig string
+	upstreamConfig string
+
+	// Kruoop Thai fork: Thai provider/keyword rules run by default.
+	//go:embed thai.toml
+	thaiConfig string
+
+	defaultConfig = upstreamConfig + "\n" + thaiConfig
 	discardLogger = slog.New(slog.DiscardHandler)
 )
 

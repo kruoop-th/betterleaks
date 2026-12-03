@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Kruoop Thai PII pack (PDPA) — betterleaks flavour. OFF by default, opt-in:
+#
+#   betterleaks fs . --config config/thai-pii.toml --redact
+#
+# Extends the default config (upstream rules + config/thai.toml), so one scan
+# finds secrets and Thai personal data. Always run with --redact: otherwise
+# the report itself becomes a file of personal data.
+#
+# thai-national-id is checksum-validated by the rule's Expr filter.
+# Keep regexes identical to the gitleaks fork; testdata/thai/cases.json
+# checks both.
+# ─────────────────────────────────────────────────────────────────────────────
+
+title = "betterleaks + Kruoop Thai PII (PDPA)"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "thai-national-id"
+description = "ตรวจพบเลขประจำตัวประชาชนไทย 13 หลัก (ผ่าน checksum) — ข้อมูลส่วนบุคคลตาม PDPA"
+regex = '''(?i)(?:(?:เลขประจำตัวประชาชน|เลขบัตรประชาชน|บัตรประชาชน|เลขบัตรประจำตัว|citizen[_ .-]?id|national[_ .-]?id|id[_ .-]?card|thai[_ .-]?id|personal[_ .-]?id)[^\n\d]{0,30}(\d{13})|\b(\d[- ]\d{4}[- ]\d{5}[- ]\d{2}[- ]\d))\b'''
+confidence = "high"
+tags = ["thai", "pii", "pdpa"]
+filter = '''
+(
+let d = map(split(replace(replace(finding["secret"], "-", ""), " ", ""), ""), int(#));
+len(d) != 13 || (11 - reduce(0..11, #acc + d[#] * (13 - #), 0) % 11) % 10 != d[12]
+)
+'''
+
+[[rules]]
+id = "thai-bank-account"
+description = "ตรวจพบเลขบัญชีธนาคารไทย (มีคำว่าเลขบัญชีกำกับ) — ข้อมูลส่วนบุคคล/การเงินตาม PDPA"
+regex = '''(?i)(?:เลขที่บัญชี|เลขบัญชี|บัญชีเลขที่|บัญชีธนาคาร|bank[_ .-]?(?:account|acct)(?:[_ .-]?(?:no|number|num))?|account[_ .-]?(?:no|number|num)|acct[_ .-]?(?:no|number|num))[^\n\d]{0,30}(\d{3}-?\d-?\d{5}-?\d|\d{12})\b'''
+confidence = "medium"
+keywords = ["บัญชี", "account", "acct"]
+tags = ["thai", "pii", "pdpa"]
+filter = '''
+(matchesAny(finding["secret"], [`^(?:000|0123456789$|1234567890$|0{10}|0{12})`]))
+'''
+
+[[rules]]
+id = "thai-mobile-number"
+description = "ตรวจพบเบอร์มือถือไทย — ข้อมูลส่วนบุคคลตาม PDPA"
+regex = '''(?i)(?:(?:เบอร์โทร|เบอร์|โทรศัพท์|โทร|มือถือ|phone|mobile|tel|msisdn)[^\n\d+]{0,20}(0[689]\d{8})|(\+66[ -]?[689]\d[ -]?\d{3}[ -]?\d{4}|\b0[689]\d[ -]\d{3}[ -]\d{4}))\b'''
+confidence = "medium"
+tags = ["thai", "pii", "pdpa"]
+
